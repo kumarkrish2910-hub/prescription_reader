@@ -1,7 +1,0 @@
-{
-  "doc_id": "UPL-000002",
-  "model": "upload-placeholder",
-  "prompt_hash": "sha256:seed",
-  "response": "{\"flags\":[\"seed_pending\"],\"cases\":[]}",
-  "recorded_at": "2026-11-29T07:22:29.907786Z"
-}

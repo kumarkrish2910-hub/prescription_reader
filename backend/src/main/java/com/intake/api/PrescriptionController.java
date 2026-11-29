@@ -5,6 +5,7 @@ import com.intake.db.PatientRepository;
 import com.intake.db.Prescription;
 import com.intake.db.PrescriptionRepository;
 import com.intake.db.User;
+import com.intake.pipeline.UploadExtractor;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,6 +32,7 @@ public class PrescriptionController {
     private final PrescriptionRepository prescriptions;
     private final PatientRepository patients;
     private final CurrentUser currentUser;
+    private final UploadExtractor uploadExtractor;
     private final Path documentsDir;
     private final Path fixturesDir;
     private final Path outDir;
@@ -39,12 +41,14 @@ public class PrescriptionController {
             PrescriptionRepository prescriptions,
             PatientRepository patients,
             CurrentUser currentUser,
+            UploadExtractor uploadExtractor,
             @Value("${intake.documents.path}") String documentsDir,
             @Value("${intake.fixtures.path}") String fixturesDir,
             @Value("${intake.out.path}") String outDir) {
         this.prescriptions = prescriptions;
         this.patients = patients;
         this.currentUser = currentUser;
+        this.uploadExtractor = uploadExtractor;
         this.documentsDir = Path.of(documentsDir);
         this.fixturesDir = Path.of(fixturesDir);
         this.outDir = Path.of(outDir);
@@ -56,6 +60,46 @@ public class PrescriptionController {
         return prescriptions.findAllByOrderByCreatedAtDesc().stream()
                 .map(p -> PrescriptionDto.from(p, patients.findById(p.getPatientId()).orElse(null)))
                 .toList();
+    }
+
+    @DeleteMapping("/{id}")
+    public void delete(HttpServletRequest req, @PathVariable Long id) throws IOException {
+        currentUser.requireRole(req, User.Role.COMPOUNDER);
+        Prescription p = prescriptions.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "prescription not found"));
+
+        // Remove on-disk artifacts so the UI and filesystem stay in sync.
+        Files.deleteIfExists(documentsDir.resolve(p.getDocumentId() + ".txt"));
+        Files.deleteIfExists(fixturesDir.resolve(p.getDocumentId() + ".json"));
+        Files.deleteIfExists(outDir.resolve(p.getDocumentId() + ".json"));
+
+        prescriptions.delete(p);
+        log.info("deleted prescription {} (doc {})", id, p.getDocumentId());
+    }
+
+    /** Doctor signs off on an extraction. Only works if status == EXTRACTED. */
+    @PostMapping("/doc/{documentId}/mark-reviewed")
+    public PrescriptionDto markReviewed(HttpServletRequest req, @PathVariable String documentId) {
+        currentUser.requireRole(req, User.Role.DOCTOR);
+        Prescription p = prescriptions.findByDocumentId(documentId)
+                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "prescription not found"));
+        if (p.getStatus() != Prescription.Status.EXTRACTED) {
+            throw new ResponseStatusException(BAD_REQUEST,
+                    "only EXTRACTED prescriptions can be marked reviewed; current status is " + p.getStatus());
+        }
+        p.setStatus(Prescription.Status.REVIEWED);
+        prescriptions.save(p);
+        log.info("prescription {} ({}) marked REVIEWED", p.getId(), documentId);
+        return PrescriptionDto.from(p, patients.findById(p.getPatientId()).orElse(null));
+    }
+
+    /** Lookup a prescription by its document id (so UI can link review screen → DB row). */
+    @GetMapping("/doc/{documentId}")
+    public PrescriptionDto byDocumentId(HttpServletRequest req, @PathVariable String documentId) {
+        currentUser.require(req);
+        Prescription p = prescriptions.findByDocumentId(documentId)
+                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "prescription not found"));
+        return PrescriptionDto.from(p, patients.findById(p.getPatientId()).orElse(null));
     }
 
     @PostMapping("/upload")
@@ -90,6 +134,10 @@ public class PrescriptionController {
                 patient.getId(), docId, Prescription.Status.PENDING, me.getId()));
 
         log.info("compounder {} uploaded {} for patient {}", me.getUsername(), docId, patient.getInitials());
+
+        // Fire the AI extraction in the background. Returns instantly.
+        uploadExtractor.triggerAsync(docId);
+
         return PrescriptionDto.from(saved, patient);
     }
 

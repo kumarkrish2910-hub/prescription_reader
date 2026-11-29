@@ -1,17 +1,33 @@
-import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { useAsync } from '../hooks/useAsync';
 import AppHeader from '../components/AppHeader';
 import DocumentPanel from '../components/DocumentPanel';
 import FieldsPanel from '../components/FieldsPanel';
+import { session } from '../auth/session';
+import type { Prescription } from '../api/types';
 import '../styles/pages.css';
 import '../styles/review.css';
+import '../styles/dashboard.css';  // for .btn / .pill in the crumbs
 
 export default function ReviewScreen() {
   const { id = '' } = useParams();
+  const navigate = useNavigate();
+  const s = session.get();
+
   const catalogState = useAsync(() => api.catalog(), []);
   const docState = useAsync(() => api.document(id), [id]);
+
+  // Track the prescription row so we know its DB status for sign-off.
+  const [prescription, setPrescription] = useState<Prescription | null>(null);
+  const [signing, setSigning] = useState(false);
+  useEffect(() => {
+    api
+      .prescriptionByDocumentId(id)
+      .then(setPrescription)
+      .catch(() => setPrescription(null));
+  }, [id]);
 
   const [caseIndex, setCaseIndex] = useState(0);
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
@@ -24,13 +40,47 @@ export default function ReviewScreen() {
         ? docState.error
         : null;
 
+  async function markReviewed() {
+    if (!prescription) return;
+    setSigning(true);
+    try {
+      const updated = await api.markReviewed(prescription.document_id);
+      setPrescription(updated);
+      navigate('/doctor');
+    } catch (e) {
+      alert('Sign-off failed: ' + (e as Error).message);
+    } finally {
+      setSigning(false);
+    }
+  }
+
+  const backTo = s?.role === 'DOCTOR' ? '/doctor' : s?.role === 'COMPOUNDER' ? '/compounder' : '/';
+  const backLabel = s?.role === 'DOCTOR' ? '← Review queue' : s?.role === 'COMPOUNDER' ? '← Workspace' : '← Home';
+
   return (
     <>
       <AppHeader
         crumbs={
-          <Link to="/" className="back-link">
-            ← Documents
-          </Link>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <Link to={backTo} className="back-link">
+              {backLabel}
+            </Link>
+            {s?.role === 'DOCTOR' && prescription?.status === 'EXTRACTED' && (
+              <button
+                className="btn btn-primary"
+                onClick={markReviewed}
+                disabled={signing}
+              >
+                {signing ? 'Signing off…' : '✓ Mark as reviewed'}
+              </button>
+            )}
+            {s?.role === 'DOCTOR' && prescription?.status === 'REVIEWED' && (
+              <span className="pill pill-reviewed">Already signed off</span>
+            )}
+            {s?.role === 'DOCTOR' && prescription?.status === 'PENDING' && (
+              <span className="pill pill-pending">Extraction in progress…</span>
+            )}
+          </div>
         }
       />
 
@@ -70,7 +120,6 @@ function Loaded({
   const extraction = doc.extraction;
   const cases = extraction?.cases ?? [];
 
-  // Empty state: no cases + flags explain why
   if (cases.length === 0) {
     return (
       <div className="review" style={{ gridTemplateColumns: '1fr', height: 'auto' }}>
@@ -84,9 +133,7 @@ function Loaded({
         <div className="state-box">
           <h3 style={{ marginBottom: 8 }}>No case extracted</h3>
           {extraction?.flags?.length ? (
-            <p>
-              Reason: <strong>{extraction.flags.join(', ')}</strong>
-            </p>
+            <p>Reason: <strong>{extraction.flags.join(', ')}</strong></p>
           ) : (
             <p>This document did not produce a valid case.</p>
           )}
@@ -100,11 +147,7 @@ function Loaded({
 
   return (
     <main className="review">
-      <DocumentPanel
-        docId={doc.id}
-        text={doc.text}
-        selectedField={selectedField}
-      />
+      <DocumentPanel docId={doc.id} text={doc.text} selectedField={selectedField} />
       <FieldsPanel
         catalog={catalog}
         activeCase={activeCase}

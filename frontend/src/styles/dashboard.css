@@ -149,6 +149,22 @@
 /* grid presets */
 .row-patients { grid-template-columns: 110px 1fr 70px 100px 1fr 60px; }
 .row-prescriptions { grid-template-columns: 140px 130px 110px 1fr 70px; }
+.row-prescriptions-del { grid-template-columns: 140px 130px 110px 1fr 70px 36px; }
+
+.icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--ink-500);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  transition: all 100ms;
+}
+.icon-btn:hover {
+  background: #fbe4df;
+  color: var(--alert-500);
+}
 
 .pill {
   display: inline-block;

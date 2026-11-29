@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { session } from '../auth/session';
 
 export default function DashHeader() {
@@ -15,10 +15,10 @@ export default function DashHeader() {
   return (
     <header className="dash-top">
       <div className="dash-top-inner">
-        <div className="dash-brand">
+        <Link to="/" className="dash-brand" style={{ textDecoration: 'none', color: 'inherit' }}>
           <span className="mark" />
           Prescription Reader
-        </div>
+        </Link>
         <div className="dash-user">
           <div className="avatar">{initials}</div>
           <div>

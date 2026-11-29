@@ -62,6 +62,12 @@ export const api = {
 
   // prescriptions
   prescriptions: () => fetchJson<Prescription[]>('/prescriptions'),
+  prescriptionByDocumentId: (docId: string) =>
+    fetchJson<Prescription>(`/prescriptions/doc/${docId}`),
+  markReviewed: (docId: string) =>
+    fetchJson<Prescription>(`/prescriptions/doc/${docId}/mark-reviewed`, { method: 'POST' }),
+  deletePrescription: (id: number) =>
+    fetchJson<void>(`/prescriptions/${id}`, { method: 'DELETE' }),
   uploadPrescription: async (patientId: number, file: File) => {
     const fd = new FormData();
     fd.append('patientId', String(patientId));

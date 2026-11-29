@@ -93,12 +93,24 @@ class ValidatorTest {
     }
 
     @Test
-    void provenance_with_wrong_positions_becomes_unknown() {
+    void wrong_positions_get_auto_corrected_when_quote_is_in_the_doc() {
+        // Model got the positions wrong, but the quote "Mrs M.K." does exist
+        // in the document — validator should find it and fix the offsets.
         FieldOutput raw = FieldOutput.extracted("MK", "high",
-                List.of(new FieldOutput.Provenance("Mrs M.K.", 10, 18)));  // wrong offsets
+                List.of(new FieldOutput.Provenance("Mrs M.K.", 99, 107)));
+        FieldOutput r = validator.validate(strField("x", null), raw, DOC);
+        assertEquals("extracted", r.status());
+        assertEquals(0, r.provenance().get(0).start());
+        assertEquals(8, r.provenance().get(0).end());
+    }
+
+    @Test
+    void quote_not_in_doc_becomes_unknown() {
+        FieldOutput raw = FieldOutput.extracted("XX", "high",
+                List.of(new FieldOutput.Provenance("something that is not there", 0, 10)));
         FieldOutput r = validator.validate(strField("x", null), raw, DOC);
         assertEquals("unknown", r.status());
-        assertTrue(r.note().contains("provenance"));
+        assertTrue(r.note().contains("not found"));
     }
 
     @Test

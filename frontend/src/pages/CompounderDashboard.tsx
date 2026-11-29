@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { api } from '../api/client';
 import { useAsync } from '../hooks/useAsync';
+import { usePolledAsync } from '../hooks/usePolledAsync';
 import DashHeader from '../components/DashHeader';
 import type { Patient, Prescription } from '../api/types';
 import '../styles/dashboard.css';
@@ -14,7 +15,12 @@ export default function CompounderDashboard() {
   const [refreshKey, setRefreshKey] = useState(0);
 
   const patientsState = useAsync(() => api.patients(), [refreshKey]);
-  const prescriptionsState = useAsync(() => api.prescriptions(), [refreshKey]);
+  const prescriptionsState = usePolledAsync(
+    () => api.prescriptions(),
+    [refreshKey],
+    (list) => list.some((p) => p.status === 'PENDING'),
+    4000,
+  );
 
   const bump = () => setRefreshKey((k) => k + 1);
 
@@ -59,7 +65,7 @@ export default function CompounderDashboard() {
         )}
 
         {tab === 'prescriptions' && (
-          <PrescriptionsTable state={prescriptionsState} />
+          <PrescriptionsTable state={prescriptionsState} onDeleted={bump} />
         )}
       </main>
 
@@ -128,25 +134,39 @@ function PatientsTable({
 
 function PrescriptionsTable({
   state,
+  onDeleted,
 }: {
-  state: ReturnType<typeof useAsync<Prescription[]>>;
+  state: ReturnType<typeof usePolledAsync<Prescription[]>>;
+  onDeleted: () => void;
 }) {
   if (state.status === 'loading') return <div className="empty">Loading…</div>;
   if (state.status === 'error') return <div className="empty">Error: {state.error}</div>;
   if (state.data.length === 0) {
     return <div className="empty">No prescriptions uploaded yet.</div>;
   }
+
+  async function del(id: number, docId: string) {
+    if (!window.confirm(`Delete ${docId}? This removes the document and extraction too.`)) return;
+    try {
+      await api.deletePrescription(id);
+      onDeleted();
+    } catch (e) {
+      alert('Delete failed: ' + (e as Error).message);
+    }
+  }
+
   return (
     <div className="table">
-      <div className="table-row head row-prescriptions">
+      <div className="table-row head row-prescriptions-del">
         <div>Document</div>
         <div>Patient</div>
         <div>Status</div>
         <div>Uploaded</div>
         <div>#</div>
+        <div />
       </div>
       {state.data.map((pr) => (
-        <div key={pr.id} className="table-row body row-prescriptions">
+        <div key={pr.id} className="table-row body row-prescriptions-del">
           <div><strong>{pr.document_id}</strong></div>
           <div>{pr.patient_initials}</div>
           <div>
@@ -154,6 +174,16 @@ function PrescriptionsTable({
           </div>
           <div>{new Date(pr.created_at).toLocaleString()}</div>
           <div className="muted">#{pr.id}</div>
+          <div>
+            <button
+              className="icon-btn"
+              title="Delete"
+              onClick={() => del(pr.id, pr.document_id)}
+              aria-label="Delete prescription"
+            >
+              ✕
+            </button>
+          </div>
         </div>
       ))}
     </div>
