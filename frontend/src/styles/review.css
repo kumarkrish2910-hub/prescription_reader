@@ -1,0 +1,188 @@
+/* ─── ReviewScreen layout ─── */
+.review {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px;
+  height: calc(100vh - 68px);  /* minus header */
+}
+
+@media (max-width: 1000px) {
+  .review { grid-template-columns: 1fr; height: auto; }
+}
+
+/* ─── Document panel (left) ─── */
+.doc-panel {
+  background: #fff;
+  border: 1px solid var(--beige-300);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.doc-panel-header {
+  padding: 14px 20px;
+  background: var(--cream-100);
+  border-bottom: 1px solid var(--beige-300);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: var(--ink-500);
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+}
+.doc-panel-body {
+  padding: 20px 24px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.7;
+  font-size: 14.5px;
+  color: var(--ink-700);
+}
+.doc-panel-body mark {
+  background: #fff1c2;
+  padding: 2px 3px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(192, 138, 47, 0.3) inset;
+  color: var(--ink-900);
+  transition: background 150ms;
+}
+.doc-panel-body mark.active {
+  background: #ffd96a;
+  box-shadow: 0 0 0 2px var(--warn-500) inset, 0 0 0 4px rgba(255, 217, 106, 0.3);
+}
+
+/* ─── Fields panel (right) ─── */
+.fields-panel {
+  background: #fff;
+  border: 1px solid var(--beige-300);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.fields-panel-header {
+  padding: 14px 20px;
+  background: var(--cream-100);
+  border-bottom: 1px solid var(--beige-300);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.fields-panel-body {
+  overflow-y: auto;
+  padding: 8px 0;
+}
+
+.case-tabs {
+  display: flex;
+  gap: 4px;
+}
+.case-tab {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--ink-500);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 120ms;
+}
+.case-tab:hover { color: var(--ink-900); }
+.case-tab.active {
+  background: #fff;
+  color: var(--ink-900);
+  border-color: var(--beige-300);
+  font-weight: 500;
+}
+
+/* ─── Field rows grouped by section ─── */
+.section-group { padding: 8px 0; }
+.section-group-title {
+  padding: 10px 20px 6px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--beige-600);
+  font-weight: 600;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 160px 1fr auto;
+  align-items: start;
+  gap: 12px;
+  padding: 12px 20px;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: all 100ms ease;
+}
+.field-row:hover { background: var(--cream-50); }
+.field-row.selected {
+  background: var(--cream-100);
+  border-left-color: var(--beige-500);
+}
+
+.field-label {
+  font-size: 13px;
+  color: var(--ink-500);
+  padding-top: 2px;
+}
+
+.field-value {
+  font-size: 14px;
+  color: var(--ink-900);
+  font-weight: 500;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.field-value.muted {
+  color: var(--ink-500);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--cream-200);
+  color: var(--beige-600);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.conf-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 8px;
+}
+.conf-dot.high { background: var(--ok-500); }
+.conf-dot.medium { background: var(--warn-500); }
+.conf-dot.low { background: var(--alert-500); }
+
+.status-badge {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.status-badge.unknown { background: #eee8dd; color: var(--ink-500); }
+.status-badge.conflict { background: #fbe4df; color: var(--alert-500); }
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--beige-600);
+  font-size: 14px;
+}
