@@ -56,7 +56,7 @@ public class Pipeline {
         List<String> ids = new ArrayList<>();
         try (Stream<Path> files = Files.list(documentsDir)) {
             List<Path> txts = files
-                    .filter(p -> p.getFileName().toString().matches("D\\d+\\.txt"))
+                    .filter(p -> p.getFileName().toString().matches("(D\\d+|UPL-\\d+)\\.txt"))
                     .sorted(Comparator.comparing(p -> p.getFileName().toString()))
                     .toList();
             for (Path p : txts) {

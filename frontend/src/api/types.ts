@@ -78,3 +78,31 @@ export interface Provenance {
   start: number;
   end: number;
 }
+
+// ---------- auth / users / patients / prescriptions ----------
+
+export interface LoginResponse {
+  id: number;
+  username: string;
+  role: 'DOCTOR' | 'COMPOUNDER';
+}
+
+export interface Patient {
+  id: number;
+  initials: string;
+  full_name: string | null;
+  age: number | null;
+  sex: string | null;
+  created_by: number;
+  created_at: string;
+}
+
+export interface Prescription {
+  id: number;
+  patient_id: number;
+  patient_initials: string;
+  document_id: string;
+  status: 'PENDING' | 'EXTRACTED' | 'REVIEWED';
+  uploaded_by: number;
+  created_at: string;
+}

@@ -1,0 +1,301 @@
+/* ─── Home page ─── */
+
+.home {
+  min-height: 100vh;
+  background: linear-gradient(180deg, var(--cream-50) 0%, #fff 100%);
+}
+
+.home-top {
+  background: #fff;
+  border-bottom: 1px solid var(--beige-300);
+  padding: 20px 24px;
+}
+.home-top-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 20px;
+  font-weight: 600;
+}
+.home-top-inner .mark {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--beige-500);
+}
+
+.hero {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 72px 24px 40px;
+  text-align: center;
+}
+.hero-eyebrow {
+  display: inline-block;
+  background: var(--cream-200);
+  color: var(--beige-600);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+.hero h2 {
+  font-size: 44px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-bottom: 18px;
+  color: var(--ink-900);
+}
+.hero h2 .accent { color: var(--beige-600); }
+.hero-sub {
+  max-width: 640px;
+  margin: 0 auto;
+  font-size: 18px;
+  color: var(--ink-700);
+  line-height: 1.55;
+}
+
+/* three-step strip */
+.steps {
+  max-width: 1080px;
+  margin: 30px auto 60px;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+@media (max-width: 760px) {
+  .steps { grid-template-columns: 1fr; }
+  .hero h2 { font-size: 32px; }
+}
+.step {
+  background: #fff;
+  border: 1px solid var(--beige-300);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  text-align: left;
+  position: relative;
+}
+.step-num {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  font-family: var(--font-mono);
+  font-size: 32px;
+  color: var(--cream-200);
+  font-weight: 700;
+}
+.step-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--cream-100);
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 14px;
+  color: var(--beige-600);
+  font-weight: 700;
+}
+.step h3 {
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+.step p {
+  font-size: 14px;
+  color: var(--ink-700);
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* role choice section */
+.role-section {
+  max-width: 1080px;
+  margin: 0 auto 80px;
+  padding: 0 24px;
+}
+.role-section h3 {
+  text-align: center;
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+.role-section .role-sub {
+  text-align: center;
+  color: var(--ink-500);
+  margin-bottom: 32px;
+}
+.role-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+@media (max-width: 760px) {
+  .role-grid { grid-template-columns: 1fr; }
+}
+.role-card {
+  background: #fff;
+  border: 1px solid var(--beige-300);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  text-align: left;
+  transition: all 150ms;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+.role-card:hover {
+  border-color: var(--beige-500);
+  background: var(--cream-50);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  text-decoration: none;
+}
+.role-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.role-card-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--cream-200);
+  display: grid;
+  place-items: center;
+  color: var(--beige-600);
+  font-size: 22px;
+  font-weight: 700;
+}
+.role-card-badge.doctor { background: #e5efd9; color: #4a6b2f; }
+.role-card-badge.compounder { background: #f3e5d0; color: var(--beige-600); }
+.role-card h4 {
+  font-size: 20px;
+  margin-bottom: 2px;
+}
+.role-card .role-tag {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-500);
+}
+.role-card p {
+  color: var(--ink-700);
+  line-height: 1.55;
+  margin: 0;
+}
+.role-card-cta {
+  margin-top: 18px;
+  color: var(--beige-600);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* footer strip */
+.home-foot {
+  border-top: 1px solid var(--beige-300);
+  background: #fff;
+  padding: 18px 24px;
+  text-align: center;
+  color: var(--ink-500);
+  font-size: 13px;
+}
+
+/* ─── Login page ─── */
+
+.login-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--cream-50);
+  padding: 24px;
+}
+.login-card {
+  background: #fff;
+  border: 1px solid var(--beige-300);
+  border-radius: var(--radius-lg);
+  padding: 36px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: var(--shadow-md);
+}
+.login-card h2 {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+.login-card .login-sub {
+  color: var(--ink-500);
+  margin-bottom: 24px;
+  font-size: 14px;
+}
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.login-field label {
+  font-size: 13px;
+  color: var(--ink-700);
+  font-weight: 500;
+}
+.login-field input {
+  font: inherit;
+  padding: 10px 14px;
+  border: 1px solid var(--beige-300);
+  border-radius: var(--radius-sm);
+  background: var(--cream-50);
+  color: var(--ink-900);
+  transition: all 100ms;
+}
+.login-field input:focus {
+  outline: none;
+  border-color: var(--beige-500);
+  background: #fff;
+}
+.login-btn {
+  width: 100%;
+  padding: 11px 16px;
+  background: var(--beige-600);
+  color: #fff;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  margin-top: 4px;
+  transition: all 100ms;
+}
+.login-btn:hover { background: var(--beige-500); }
+.login-btn:disabled { background: var(--beige-300); cursor: not-allowed; }
+.login-error {
+  background: #fbe4df;
+  color: var(--alert-500);
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+.login-hint {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--beige-300);
+  font-size: 12px;
+  color: var(--ink-500);
+}
+.login-hint code {
+  font-family: var(--font-mono);
+  background: var(--cream-100);
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+.login-back {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--beige-600);
+}
